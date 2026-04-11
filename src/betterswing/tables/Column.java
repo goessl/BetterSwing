@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 
 public class Column<T, V> extends UnmodifiableColumn<T, V> {
+    
     private final BiConsumer<T, V> setter;
     
     

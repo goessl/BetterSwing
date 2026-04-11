@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 
 public class UnmodifiableColumn<T, V> {
+    
     private final String name;
     private final Class<V> type;
     private final Function<T, V> getter;

@@ -7,24 +7,22 @@ import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
 
 public class ImagePanel extends JPanel {
+    public static final Image DEFAULT_IMAGE = null;
     
-    private final JLabel label = new JLabel();
+    private final JLabel label = new JLabel((String)null, SwingConstants.CENTER);
     
     
     
     public ImagePanel() {
-        add(label);
+        this(DEFAULT_IMAGE);
     }
     
     public ImagePanel(final Image image) {
-        add(label, BorderLayout.CENTER);
-        setImage(image);
-    }
-    
-    public ImagePanel(final boolean isDoubleBuffered, final Image image) {
-        super(isDoubleBuffered);
+        super(new BorderLayout());
         add(label, BorderLayout.CENTER);
         setImage(image);
     }
@@ -32,7 +30,15 @@ public class ImagePanel extends JPanel {
     
     
     public void setImage(final Image image) {
-        label.setIcon(image!=null ? new ImageIcon(image) : null);
+        if(image != null) {
+            label.setIcon(new ImageIcon(image));
+            label.setText(null);
+            label.setEnabled(true);
+        } else {
+            label.setIcon(null);
+            label.setText("<null>");
+            label.setEnabled(false);
+        }
         revalidate();
         repaint();
     }
@@ -40,18 +46,13 @@ public class ImagePanel extends JPanel {
     
     
     public static void showImageDialog(final Frame parent, final String title, final Image image) {
-        final JDialog dialog = new JDialog(parent, title);
-        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.getContentPane().add(new ImagePanel(image), java.awt.BorderLayout.CENTER);
-        dialog.pack();
-        dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
+        showImageDialog(parent, title, false, image);
     }
     
     public static void showImageDialog(final Frame parent, final String title, final boolean modal, final Image image) {
         final JDialog dialog = new JDialog(parent, title, modal);
-        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.getContentPane().add(new ImagePanel(image), java.awt.BorderLayout.CENTER);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.getContentPane().add(new ImagePanel(image), BorderLayout.CENTER);
         dialog.pack();
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);

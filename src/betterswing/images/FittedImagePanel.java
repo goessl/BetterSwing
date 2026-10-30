@@ -1,32 +1,31 @@
 package betterswing.images;
 
+import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 
 
 
 public class FittedImagePanel extends JPanel {
+    public static final Image DEFAULT_IMAGE = null;
     
-    private Image image;
+    private Image image = DEFAULT_IMAGE;
     
     
     
     public FittedImagePanel() {
-        image = null;
+        this(DEFAULT_IMAGE);
     }
     
     public FittedImagePanel(final Image image) {
-        setImage(image);
-    }
-    
-    public FittedImagePanel(final boolean isDoubleBuffered, final Image image) {
-        super(isDoubleBuffered);
         setImage(image);
     }
     
@@ -39,26 +38,24 @@ public class FittedImagePanel extends JPanel {
     public void setImage(final Image image) {
         this.image = image;
         if(image != null) {
-            setPreferredSize(new Dimension(image.getWidth(this), image.getHeight(this)));
+            setPreferredSize(new Dimension(image.getWidth(null), image.getHeight(null)));
+        } else {
+            setPreferredSize(null);
         }
+        revalidate();
         repaint();
     }
     
     
     
     public static void showImageDialog(final Frame parent, final String title, final Image image) {
-        final JDialog dialog = new JDialog(parent, title);
-        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.getContentPane().add(new FittedImagePanel(image), java.awt.BorderLayout.CENTER);
-        dialog.pack();
-        dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
+        showImageDialog(parent, title, false, image);
     }
     
     public static void showImageDialog(final Frame parent, final String title, final boolean modal, final Image image) {
         final JDialog dialog = new JDialog(parent, title, modal);
-        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.getContentPane().add(new FittedImagePanel(image), java.awt.BorderLayout.CENTER);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.getContentPane().add(new FittedImagePanel(image), BorderLayout.CENTER);
         dialog.pack();
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
@@ -73,8 +70,8 @@ public class FittedImagePanel extends JPanel {
         if(image != null) {
             final int panelHeight = getHeight();
             final int panelWidth = getWidth();
-            final int imageHeight = image.getHeight(this);
-            final int imageWidth = image.getWidth(this);
+            final int imageHeight = image.getHeight(null);
+            final int imageWidth = image.getWidth(null);
             if(imageWidth<=0 || imageHeight<=0) {
                 return;
             }

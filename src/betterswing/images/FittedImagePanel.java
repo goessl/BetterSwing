@@ -7,7 +7,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
-import javax.swing.ImageIcon;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
@@ -15,9 +14,10 @@ import javax.swing.WindowConstants;
 
 
 public class FittedImagePanel extends JPanel {
+    
     public static final Image DEFAULT_IMAGE = null;
     
-    private Image image = DEFAULT_IMAGE;
+    private Image image;
     
     
     
@@ -26,7 +26,18 @@ public class FittedImagePanel extends JPanel {
     }
     
     public FittedImagePanel(final Image image) {
-        setImage(image);
+        updateImage(image);
+    }
+    
+    
+    
+    private void updateImage(final Image image) {
+        this.image = image;
+        setPreferredSize(image != null
+                ? new Dimension(image.getWidth(null), image.getHeight(null))
+                : null);
+        revalidate();
+        repaint();
     }
     
     
@@ -36,14 +47,7 @@ public class FittedImagePanel extends JPanel {
     }
     
     public void setImage(final Image image) {
-        this.image = image;
-        if(image != null) {
-            setPreferredSize(new Dimension(image.getWidth(null), image.getHeight(null)));
-        } else {
-            setPreferredSize(null);
-        }
-        revalidate();
-        repaint();
+        updateImage(image);
     }
     
     

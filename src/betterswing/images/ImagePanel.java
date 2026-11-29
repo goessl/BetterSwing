@@ -11,9 +11,10 @@ import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
 
 public class ImagePanel extends JPanel {
+    
     public static final Image DEFAULT_IMAGE = null;
     
-    private final JLabel label = new JLabel((String)null, SwingConstants.CENTER);
+    private final JLabel label;
     
     
     
@@ -23,13 +24,16 @@ public class ImagePanel extends JPanel {
     
     public ImagePanel(final Image image) {
         super(new BorderLayout());
+        
+        label = new JLabel((String)null, SwingConstants.CENTER);
         add(label, BorderLayout.CENTER);
-        setImage(image);
+        
+        updateImage(image);
     }
     
     
     
-    public void setImage(final Image image) {
+    private void updateImage(final Image image) {
         if(image != null) {
             label.setIcon(new ImageIcon(image));
             label.setText(null);
@@ -41,6 +45,12 @@ public class ImagePanel extends JPanel {
         }
         revalidate();
         repaint();
+    }
+    
+    
+    
+    public void setImage(final Image image) {
+        updateImage(image);
     }
     
     

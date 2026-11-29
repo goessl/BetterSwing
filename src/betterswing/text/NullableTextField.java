@@ -3,7 +3,9 @@ package betterswing.text;
 import betterswing.editor.Confirmed;
 import betterswing.editor.EditorComponent;
 import betterswing.editor.EditorDialog;
+import betterswing.indicators.IndicatorPosition;
 import java.awt.Component;
+import java.util.Objects;
 import javax.swing.JTextField;
 
 
@@ -14,7 +16,9 @@ public class NullableTextField
     public static final String DEFAULT_VALUE = null;
     public static final int DEFAULT_COLUMNS = 0;
     
-    private final NullIndicator nullIndicator = new NullIndicator(this);
+    private String initial;
+    private final TextNullIndicator textNullIndicator =
+            new TextNullIndicator(this, IndicatorPosition.TOP_LEADING);
     
     
     
@@ -38,14 +42,20 @@ public class NullableTextField
     
     
     @Override
-    public String get() {
-        return !nullIndicator.isNull() ? getText() : null;
+    public boolean isDirty() {
+        return !Objects.equals(get(), initial);
     }
     
     @Override
-    public void set(final String text) {
-        setText(text);
-        nullIndicator.setNull(text == null);
+    public String get() {
+        return textNullIndicator.getText();
+    }
+    
+    @Override
+    public void set(final String value) {
+        initial = value;
+        setText(value);
+        textNullIndicator.setNull(value == null);
     }
     
     
@@ -57,14 +67,14 @@ public class NullableTextField
     }
     
     public static Confirmed<String>
-        showEditDialog(final Component parent, final String initial) {
+        showEditDialog(final Component parent, final String value) {
         return EditorDialog.showEditDialog(parent, "Edit nullable string",
-                new NullableTextField(), initial);
+                new NullableTextField(value));
     }
     
     public static void
         showViewDialog(final Component parent, final String value) {
         EditorDialog.showViewDialog(parent, "View nullable string",
-                new NullableTextField(), value);
+                new NullableTextField(value));
     }
 }

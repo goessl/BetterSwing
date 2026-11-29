@@ -26,7 +26,7 @@ public final class Confirmed<T> {
     
     public T get() {
         if(!present) {
-            throw new NoSuchElementException("Nothing confirmed!");
+            throw new NoSuchElementException("Nothing confirmed");
         }
         return value;
     }

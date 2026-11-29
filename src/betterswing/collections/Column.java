@@ -84,7 +84,7 @@ public class Column<T, V> implements Function<T, V>, BiConsumer<T, V> {
         final Method readMethod = descriptor.getReadMethod();
         if(readMethod == null) {
             throw new IllegalArgumentException("Property "
-                    + descriptor.getDisplayName() + " is not readable!");
+                    + descriptor.getDisplayName() + " is not readable");
         }
         final Function<T, V> getter = (final T row) -> {
             try {
@@ -152,7 +152,7 @@ public class Column<T, V> implements Function<T, V>, BiConsumer<T, V> {
             RuntimeException {
         if(setter == null) {
             throw new UnsupportedOperationException(
-                    "Column " + getName() + " is not editable!"
+                    "Column " + getName() + " is not editable"
             );
         }
         setter.accept(t, v);

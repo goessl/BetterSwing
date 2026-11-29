@@ -5,6 +5,7 @@ import betterswing.editor.EditorComponent;
 import betterswing.editor.EditorDialog;
 import java.awt.Component;
 import java.awt.event.ItemEvent;
+import java.util.Objects;
 import javax.swing.JPanel;
 
 
@@ -12,24 +13,26 @@ import javax.swing.JPanel;
 public class NullableCheckBoxTextField
         extends JPanel implements EditorComponent<String> {
     
-    public static final String DEFAULT_TEXT = null;
+    public static final String DEFAULT_VALUE = null;
     public static final int DEFAULT_COLUMNS = 0;
+    
+    private String initial;
     
     
     
     public NullableCheckBoxTextField() {
-        this(DEFAULT_TEXT, DEFAULT_COLUMNS);
+        this(DEFAULT_VALUE, DEFAULT_COLUMNS);
     }
     
-    public NullableCheckBoxTextField(final String text) {
-        this(text, DEFAULT_COLUMNS);
+    public NullableCheckBoxTextField(final String value) {
+        this(value, DEFAULT_COLUMNS);
     }
     
     public NullableCheckBoxTextField(final int columns) {
-        this(DEFAULT_TEXT, columns);
+        this(DEFAULT_VALUE, columns);
     }
     
-    public NullableCheckBoxTextField(final String text, final int columns) {
+    public NullableCheckBoxTextField(final String value, final int columns) {
         initComponents();
         tfTextField.setColumns(columns);
         
@@ -42,7 +45,7 @@ public class NullableCheckBoxTextField
         //user clicks only; a disabled field ignores the request
         cbCheckBox.addActionListener(e -> tfTextField.requestFocusInWindow());
         
-        set(text);
+        set(value);
     }
     
     
@@ -60,17 +63,21 @@ public class NullableCheckBoxTextField
         cbCheckBox.setEnabled(isEnabled() && editable);
     }
     
-    
-    
     @Override
-    public void set(final String element) {
-        cbCheckBox.setSelected(element != null);
-        tfTextField.setText(element);
+    public boolean isDirty() {
+        return !Objects.equals(get(), initial);
     }
     
     @Override
     public String get() {
         return cbCheckBox.isSelected() ? tfTextField.getText() : null;
+    }
+    
+    @Override
+    public void set(final String value) {
+        initial = value;
+        cbCheckBox.setSelected(value != null);
+        tfTextField.setText(value);
     }
     
     
@@ -82,15 +89,15 @@ public class NullableCheckBoxTextField
     }
     
     public static Confirmed<String>
-        showEditDialog(final Component parent, final String initial) {
+        showEditDialog(final Component parent, final String value) {
         return EditorDialog.showEditDialog(parent, "Edit nullable string",
-                new NullableCheckBoxTextField(), initial);
+                new NullableCheckBoxTextField(value));
     }
     
     public static void
         showViewDialog(final Component parent, final String value) {
         EditorDialog.showViewDialog(parent, "View nullable string",
-                new NullableCheckBoxTextField(), value);
+                new NullableCheckBoxTextField(value));
     }
     
     

@@ -105,7 +105,7 @@ public class ListTableWrapper<E> implements TableModel {
     
     @Override
     public void setValueAt(final Object aValue, final int rowIndex, final int columnIndex) throws UnsupportedOperationException {
-        throw new UnsupportedOperationException("Not editable!");
+        throw new UnsupportedOperationException("Not editable");
     }
     
     @Override

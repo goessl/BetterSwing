@@ -1,14 +1,14 @@
 package betterswing.collections;
 
+import betterswing.collections.lists.ArrayListModel;
 import java.util.Arrays;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.event.ListSelectionEvent;
 
 
 
 public class TestArrayListModel extends JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TestArrayListModel.class.getName());
     
     private final ArrayListModel<String> persons = new ArrayListModel<>(Arrays.asList(
             "Hansi",
@@ -22,6 +22,14 @@ public class TestArrayListModel extends JFrame {
     
     public TestArrayListModel() {
         initComponents();
+        
+        lPersons.getSelectionModel().addListSelectionListener((final ListSelectionEvent evt) -> {
+            final boolean enabled = lPersons.getSelectedIndices().length > 0;
+            btMoveUp.setEnabled(enabled);
+            btEdit.setEnabled(enabled);
+            btMoveDown.setEnabled(enabled);
+            btRemove.setEnabled(enabled);
+        });
     }
     
     
@@ -45,6 +53,7 @@ public class TestArrayListModel extends JFrame {
         btRemove = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("ArrayListModel");
 
         lPersons.setModel(persons);
         spPersons.setViewportView(lPersons);
@@ -64,6 +73,7 @@ public class TestArrayListModel extends JFrame {
 
         btMoveUp.setText("˄");
         btMoveUp.setToolTipText("Move up");
+        btMoveUp.setEnabled(false);
         btMoveUp.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onMoveUp(evt);
@@ -73,6 +83,7 @@ public class TestArrayListModel extends JFrame {
 
         btEdit.setText("✎");
         btEdit.setToolTipText("Edit");
+        btEdit.setEnabled(false);
         btEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onEdit(evt);
@@ -82,6 +93,7 @@ public class TestArrayListModel extends JFrame {
 
         btMoveDown.setText("˅");
         btMoveDown.setToolTipText("Move down");
+        btMoveDown.setEnabled(false);
         btMoveDown.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onMoveDown(evt);
@@ -91,6 +103,7 @@ public class TestArrayListModel extends JFrame {
 
         btRemove.setText("－");
         btRemove.setToolTipText("Remove");
+        btRemove.setEnabled(false);
         btRemove.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onRemove(evt);
@@ -164,7 +177,7 @@ public class TestArrayListModel extends JFrame {
                 }
             }
         } catch(final ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(TestArrayListModel.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
         

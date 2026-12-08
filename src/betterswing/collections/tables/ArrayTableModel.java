@@ -1,5 +1,6 @@
-package betterswing.collections;
+package betterswing.collections.tables;
 
+import betterswing.collections.lists.ArrayListModel;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

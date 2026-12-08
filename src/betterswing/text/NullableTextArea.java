@@ -17,8 +17,8 @@ public class NullableTextArea
     public static final int DEFAULT_ROWS = 0, DEFAULT_COLUMNS = 0;
     
     private String initial;
-    private final TextNullIndicator textNullIndicator =
-            new TextNullIndicator(this, IndicatorPosition.CENTER);
+    private final NullableTextIndicator nullableTextIndicator =
+            new NullableTextIndicator(this, IndicatorPosition.CENTER);
     
     
     
@@ -48,14 +48,13 @@ public class NullableTextArea
     
     @Override
     public String get() {
-        return textNullIndicator.getText();
+        return nullableTextIndicator.getText();
     }
     
     @Override
     public void set(final String value) {
         initial = value;
-        setText(value);
-        textNullIndicator.setNull(value == null);
+        nullableTextIndicator.setText(value);
     }
     
     

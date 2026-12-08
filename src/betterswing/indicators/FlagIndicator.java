@@ -1,17 +1,14 @@
 package betterswing.indicators;
 
 import java.util.Objects;
+import java.util.function.Function;
 import javax.swing.JComponent;
 
 
 
-public class FlagIndicator {
+public class FlagIndicator extends StateIndicator<Boolean> {
     
     public static final boolean DEFAULT_FLAG = false;
-    
-    private final StringIndicator stringIndicator;
-    private final String string;
-    private boolean flag;
     
     
     
@@ -27,24 +24,23 @@ public class FlagIndicator {
                          final String string,
                          final boolean flag)
             throws NullPointerException, IllegalStateException {
-        
-        this.string = Objects.requireNonNull(string);
-        this.flag = flag;
-        stringIndicator = new StringIndicator(
-                component,
-                position,
-                flag ? string : null
-        );
+        super(component, position, flagToString(string), flag);
+    }
+    
+    private static Function<Boolean, String> flagToString(final String string)
+            throws NullPointerException {
+        Objects.requireNonNull(string);
+        return (final Boolean f) -> f!=null&&f ? string : null;
     }
     
     
     
     public boolean isFlag() {
-        return flag;
+        final Boolean f = getState();
+        return f!=null && f;
     }
     
     public void setFlag(final boolean flag) {
-        this.flag = flag;
-        stringIndicator.setString(flag ? string : null);
+        setState(flag);
     }
 }

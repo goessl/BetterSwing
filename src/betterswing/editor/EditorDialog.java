@@ -18,9 +18,12 @@ import javax.swing.SwingUtilities;
 
 
 public class EditorDialog<T> extends JDialog {
+    
     private final EditorComponent<T> component;
     private final boolean editable;
-    private Confirmed<T> result = new Confirmed<>();
+    private Confirmed<T> value = new Confirmed<>();
+    
+    
     
     private <P extends JComponent & EditorComponent<T>> EditorDialog(
             final Component parent, final String title, final P component,
@@ -69,10 +72,12 @@ public class EditorDialog<T> extends JDialog {
         setLocationRelativeTo(parent);
     }
     
+    
+    
     private void onOk() {
         //loop on invalid inputs
         try {
-            result = new Confirmed<>(component.get());
+            value = new Confirmed<>(component.get());
             dispose();
         } catch(final InvalidInputException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
@@ -109,7 +114,7 @@ public class EditorDialog<T> extends JDialog {
         final EditorDialog<T> dialog =
                 new EditorDialog<>(parent, title, component, editable);
         dialog.setVisible(true);
-        return dialog.result;
+        return dialog.value;
     }
     
     

@@ -11,25 +11,25 @@ import javax.swing.text.JTextComponent;
 
 
 
-public class TextNullIndicator extends NullIndicator {
+public class NullableTextIndicator extends NullIndicator {
     
     private final JTextComponent component;
     
     
     
-    public TextNullIndicator(final JTextComponent component,
-                             final IndicatorPosition position)
+    public NullableTextIndicator(final JTextComponent component,
+                                 final IndicatorPosition position)
             throws NullPointerException, IllegalStateException {
         this(
-            component,
-            position,
-            Objects.requireNonNull(component).getText().isEmpty()
+                component,
+                position,
+                Objects.requireNonNull(component).getText().isEmpty()
         );
     }
     
-    public TextNullIndicator(final JTextComponent component,
-                             final IndicatorPosition position,
-                             final boolean isNull)
+    public NullableTextIndicator(final JTextComponent component,
+                                 final IndicatorPosition position,
+                                 final boolean isNull)
             throws NullPointerException, IllegalStateException {
         
         super(component, position, checkIllegalState(component, isNull));
@@ -63,8 +63,8 @@ public class TextNullIndicator extends NullIndicator {
     
     private static boolean checkIllegalState(final JTextComponent component,
                                              final boolean isNull)
-            throws IllegalStateException {
-        if(isNull && !component.getText().isEmpty()) {
+            throws NullPointerException, IllegalStateException {
+        if(isNull && !Objects.requireNonNull(component).getText().isEmpty()) {
             throw new IllegalStateException("Document is not empty");
         }
         return isNull;
@@ -76,10 +76,15 @@ public class TextNullIndicator extends NullIndicator {
         return isNull() ? null : component.getText();
     }
     
+    public void setText(final String text) {
+        component.setText(text);
+        setNull(text == null);
+    }
+    
     @Override
-    public void setFlag(final boolean flag) {
-        super.setFlag(flag);
-        if(flag) {
+    public void setState(final Boolean state) {
+        super.setState(state);
+        if(isNull()) {
             component.setText("");
         }
     }

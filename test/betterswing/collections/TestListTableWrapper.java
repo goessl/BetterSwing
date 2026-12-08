@@ -1,17 +1,19 @@
 package betterswing.collections;
 
+import betterswing.collections.tables.Column;
+import betterswing.collections.tables.ListTableWrapper;
+import betterswing.collections.lists.ArrayListModel;
 import java.beans.IntrospectionException;
 import java.text.ParseException;
 import java.util.Arrays;
 import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.event.ListSelectionEvent;
 
 
 
 public class TestListTableWrapper extends JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TestListTableWrapper.class.getName());
     
     public static class Person {
         private String forename, surname;
@@ -70,6 +72,14 @@ public class TestListTableWrapper extends JFrame {
             throw new Error(ex);
         }
         initComponents();
+        
+        tPersons.getSelectionModel().addListSelectionListener((final ListSelectionEvent evt) -> {
+            final boolean enabled = tPersons.getSelectedRowCount() > 0;
+            btMoveUp.setEnabled(enabled);
+            btEdit.setEnabled(enabled);
+            btMoveDown.setEnabled(enabled);
+            btRemove.setEnabled(enabled);
+        });
     }
     
     
@@ -93,6 +103,7 @@ public class TestListTableWrapper extends JFrame {
         btRemove = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("ListTableWrapper");
 
         tPersons.setModel(new ListTableWrapper<>(columns, persons));
         spPersons.setViewportView(tPersons);
@@ -112,6 +123,7 @@ public class TestListTableWrapper extends JFrame {
 
         btMoveUp.setText("˄");
         btMoveUp.setToolTipText("Move up");
+        btMoveUp.setEnabled(false);
         btMoveUp.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onMoveUp(evt);
@@ -121,6 +133,7 @@ public class TestListTableWrapper extends JFrame {
 
         btEdit.setText("✎");
         btEdit.setToolTipText("Edit");
+        btEdit.setEnabled(false);
         btEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onEdit(evt);
@@ -130,6 +143,7 @@ public class TestListTableWrapper extends JFrame {
 
         btMoveDown.setText("˅");
         btMoveDown.setToolTipText("Move down");
+        btMoveDown.setEnabled(false);
         btMoveDown.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onMoveDown(evt);
@@ -139,6 +153,7 @@ public class TestListTableWrapper extends JFrame {
 
         btRemove.setText("－");
         btRemove.setToolTipText("Remove");
+        btRemove.setEnabled(false);
         btRemove.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 onRemove(evt);
@@ -226,7 +241,7 @@ public class TestListTableWrapper extends JFrame {
                 }
             }
         } catch(final ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(TestListTableWrapper.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
         

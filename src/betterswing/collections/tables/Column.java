@@ -1,4 +1,4 @@
-package betterswing.collections;
+package betterswing.collections.tables;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;

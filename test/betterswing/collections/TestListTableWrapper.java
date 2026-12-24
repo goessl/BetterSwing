@@ -1,8 +1,8 @@
 package betterswing.collections;
 
+import betterswing.collections.lists.ArrayListModel;
 import betterswing.collections.tables.Column;
 import betterswing.collections.tables.ListTableWrapper;
-import betterswing.collections.lists.ArrayListModel;
 import java.beans.IntrospectionException;
 import java.text.ParseException;
 import java.util.Arrays;

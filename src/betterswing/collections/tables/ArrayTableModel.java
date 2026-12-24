@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import javax.swing.event.EventListenerList;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.TableModel;
@@ -15,7 +14,6 @@ import javax.swing.table.TableModel;
 public class ArrayTableModel<E> extends ArrayListModel<E> implements TableModel {
     
     private final List<Column<E, ?>> columns;
-    private final EventListenerList listeners = new EventListenerList();
     
     
     
@@ -46,35 +44,39 @@ public class ArrayTableModel<E> extends ArrayListModel<E> implements TableModel 
     
     
     @Override
-    protected void fireIntervalAdded(final int index0, final int index1) {
-        super.fireIntervalAdded(index0, index1);
+    protected void fireIntervalAdded(
+            final Object source, final int index0, final int index1) {
+        super.fireIntervalAdded(source, index0, index1);
         fireTableChanged(index0, index1, TableModelEvent.INSERT);
     }
     
     @Override
-    protected void fireContentsChanged(final int index0, final int index1) {
-        super.fireContentsChanged(index0, index1);
+    protected void fireContentsChanged(
+            final Object source, final int index0, final int index1) {
+        super.fireContentsChanged(source, index0, index1);
         fireTableChanged(index0, index1, TableModelEvent.UPDATE);
     }
     
     @Override
-    protected void fireIntervalRemoved(final int index0, final int index1) {
-        super.fireIntervalRemoved(index0, index1);
+    protected void fireIntervalRemoved(
+            final Object source, final int index0, final int index1) {
+        super.fireIntervalRemoved(source, index0, index1);
         fireTableChanged(index0, index1, TableModelEvent.DELETE);
     }
     
-    protected void fireTableChanged(final int firstRow, final int lastRow,
-            final int type) {
+    protected void fireTableChanged(
+            final int firstRow, final int lastRow, final int type) {
         final TableModelEvent event = new TableModelEvent(
                 this, firstRow, lastRow, TableModelEvent.ALL_COLUMNS, type);
         for(final TableModelListener listener :
-                listeners.getListeners(TableModelListener.class)) {
+                listenerList.getListeners(TableModelListener.class)) {
             listener.tableChanged(event);
         }
     }
     
     
     
+    //TableModel
     @Override
     public int getRowCount() {
         return getSize();
@@ -92,7 +94,7 @@ public class ArrayTableModel<E> extends ArrayListModel<E> implements TableModel 
     }
     
     @Override
-    public Class<?> getColumnClass(int columnIndex)
+    public Class<?> getColumnClass(final int columnIndex)
             throws IndexOutOfBoundsException {
         return columns.get(columnIndex).getType();
     }
@@ -129,11 +131,11 @@ public class ArrayTableModel<E> extends ArrayListModel<E> implements TableModel 
     
     @Override
     public void addTableModelListener(final TableModelListener listener) {
-        listeners.add(TableModelListener.class, listener);
+        listenerList.add(TableModelListener.class, listener);
     }
     
     @Override
     public void removeTableModelListener(final TableModelListener listener) {
-        listeners.remove(TableModelListener.class, listener);
+        listenerList.remove(TableModelListener.class, listener);
     }
 }

@@ -4,21 +4,17 @@ import betterswing.editor.Confirmed;
 import betterswing.editor.EditorComponent;
 import betterswing.editor.EditorDialog;
 import java.awt.Component;
-import java.util.AbstractMap.SimpleImmutableEntry;
-import java.util.Map.Entry;
-import java.util.Objects;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 
-public class LoginPanel
-        extends JPanel implements EditorComponent<Entry<String, String>> {
+
+public class LoginPanel extends JPanel implements EditorComponent<Credentials> {
     
-    public static final SimpleImmutableEntry<String, String> DEFAULT
-            = new SimpleImmutableEntry<>("", "");
+    public static final Credentials DEFAULT = new Credentials("", "");
     
-    private Entry<String, String> initial;
+    private Credentials initial;
     
     
     
@@ -26,22 +22,27 @@ public class LoginPanel
         this(DEFAULT);
     }
     
-    public LoginPanel(final Entry<String, String> value) {
+    public LoginPanel(final Credentials value) {
         initial = normalise(value);
         initComponents();
     }
     
     
-    public static Confirmed<Entry<String, String>> showCreateDialog(final Component parent) {
+    
+    public static Confirmed<Credentials> showCreateDialog(final Component parent) {
         return EditorDialog.showCreateDialog(parent, "Login", new LoginPanel());
     }
     
     
     
-    public static Entry<String, String> normalise(final Entry<String, String> value) {
-        return new SimpleImmutableEntry<>(
-            value!=null && value.getKey()!=null ? value.getKey() : DEFAULT.getKey(),
-            value!=null && value.getValue()!=null ? value.getValue() : DEFAULT.getValue()
+    public static Credentials normalise(final Credentials value) {
+        return new Credentials(
+            value!=null && value.getUsername()!=null
+                    ? value.getUsername()
+                    : DEFAULT.getUsername(),
+            value!=null && value.getPassword()!=null
+                    ? value.getPassword()
+                    : DEFAULT.getPassword()
         );
     }
     
@@ -61,23 +62,19 @@ public class LoginPanel
     
     @Override
     public boolean isDirty() {
-        return !Objects.equals(initial.getKey(), tfUsername.getText())
-            || !Objects.equals(initial.getValue(), new String(pfPassword.getPassword()));
+        return !get().equals(initial);
     }
     
     @Override
-    public Entry<String, String> get() {
-        return new SimpleImmutableEntry<>(
-            tfUsername.getText(),
-            new String(pfPassword.getPassword())
-        );
+    public Credentials get() {
+        return new Credentials(tfUsername.getText(), pfPassword.getPassword());
     }
     
     @Override
-    public void set(final Entry<String, String> value) {
+    public void set(final Credentials value) {
         initial = normalise(value);
-        tfUsername.setText(initial.getKey());
-        pfPassword.setText(initial.getValue());
+        tfUsername.setText(initial.getUsername());
+        pfPassword.setText(initial.getPassword());
     }
     
     
@@ -89,8 +86,8 @@ public class LoginPanel
 
         lUsername = new javax.swing.JLabel();
         lPassword = new javax.swing.JLabel();
-        tfUsername = new JTextField(initial.getKey());
-        pfPassword = new JPasswordField(initial.getValue());
+        tfUsername = new JTextField(initial.getUsername());
+        pfPassword = new JPasswordField(initial.getPassword());
 
         setLayout(new java.awt.GridBagLayout());
 

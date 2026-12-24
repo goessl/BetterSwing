@@ -10,14 +10,17 @@ import javax.swing.text.DefaultFormatter;
 
 
 public class LocalDateFormatter extends DefaultFormatter {
+    
     public static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("dd.MM.uuuu")
                              .withResolverStyle(ResolverStyle.STRICT);
     
     
+    
     public LocalDateFormatter() {
         setOverwriteMode(false);
     }
+    
     
     
     @Override

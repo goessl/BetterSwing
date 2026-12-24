@@ -3,7 +3,10 @@ package betterswing.collections.maps;
 import betterswing.collections.lists.ArrayListModel;
 import java.util.AbstractMap;
 import java.util.AbstractSet;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -16,8 +19,8 @@ import javax.swing.event.ListDataListener;
 
 
 public class ListMap<K, V> extends AbstractMap<K, V> implements ListModel<Entry<K, V>> {
-
-    private final ArrayListModel<Entry<K, V>> list = new ArrayListModel<>();
+    
+    protected final ArrayListModel<Entry<K, V>> list = new ArrayListModel<>();
     
     
     
@@ -25,12 +28,20 @@ public class ListMap<K, V> extends AbstractMap<K, V> implements ListModel<Entry<
     }
     
     public ListMap(final Map<? extends K, ? extends V> m) {
-        putAll(m);
+        addEntries(new LinkedHashMap<>(m));
+    }
+    
+    private void addEntries(final Map<K, V> m) {
+        final List<Entry<K, V>> added = new ArrayList<>(m.size());
+        for(final Entry<K, V> e : m.entrySet()) {
+            added.add(new SimpleImmutableEntry<>(e));
+        }
+        list.addAll(added);
     }
     
     
     
-    //List<Entry<K, V>> enabling only removal
+    //List<Entry<K, V>> enabling only retrieval & removal
     public Entry<K, V> getAt(final int index) throws IndexOutOfBoundsException {
         return list.get(index);
     }
@@ -77,22 +88,36 @@ public class ListMap<K, V> extends AbstractMap<K, V> implements ListModel<Entry<
     @Override
     public V put(final K key, final V value) {
         final int index = indexOf(key);
-        final Entry<K, V> entry = new SimpleImmutableEntry<>(key, value);
         if(index >= 0) {
-            return list.set(index, entry).getValue();
+            final Entry<K, V> old = list.get(index);
+            list.set(index, new SimpleImmutableEntry<>(old.getKey(), value));
+            return old.getValue();
         } else {
-            list.add(entry);
+            list.add(new SimpleImmutableEntry<>(key, value));
             return null;
         }
     }
     
     @Override
-    public void replaceAll(final BiFunction<? super K, ? super V, ? extends V> function) {
-        Objects.requireNonNull(function);
-        for(int i=0; i<list.size(); ++i) {
-            final Entry<K, V> e = list.get(i);
-            list.set(i, new SimpleImmutableEntry<>(e.getKey(), function.apply(e.getKey(), e.getValue())));
+    public void putAll(final Map<? extends K, ? extends V> m) {
+        final Map<K, V> added = new LinkedHashMap<>();
+        for(final Entry<? extends K, ? extends V> e : m.entrySet()) {
+            final int index = indexOf(e.getKey());
+            if(index >= 0) {
+                list.set(index, new SimpleImmutableEntry<>(list.get(index).getKey(), e.getValue()));
+            } else {
+                added.put(e.getKey(), e.getValue());
+            }
         }
+        addEntries(added);
+    }
+    
+    @Override
+    public void replaceAll(final BiFunction<? super K, ? super V, ? extends V> function) throws NullPointerException {
+        Objects.requireNonNull(function);
+        list.replaceAll((final Entry<K, V> entry) -> {
+            return new SimpleImmutableEntry<>(entry.getKey(), function.apply(entry.getKey(), entry.getValue()));
+        });
     }
     
     

@@ -67,6 +67,7 @@ public class Column<T, V> implements Function<T, V>, BiConsumer<T, V> {
         return columns;
     }
     
+    @SuppressWarnings("unchecked")
     public Column(
             final PropertyDescriptor descriptor,
             final boolean editable,

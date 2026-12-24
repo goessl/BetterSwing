@@ -75,6 +75,9 @@ import javax.swing.WindowConstants;
  * <li>Ctrl + 0: fit to view, Ctrl + 1: actual size (100%)</li>
  * <li>Arrow keys, Page Up/Down: scroll</li>
  * </ul>
+ *
+ * <p>This class was written by Claude (Anthropic), so its code style differs
+ * from the other classes.</p>
  */
 public class AdvancedImagePanel extends JPanel {
 

@@ -5,18 +5,16 @@ import betterswing.editor.EditorComponent;
 import betterswing.editor.EditorDialog;
 import betterswing.editor.InvalidInputException;
 import java.awt.Component;
-import java.util.AbstractMap.SimpleImmutableEntry;
-import java.util.Map.Entry;
-import java.util.Objects;
+import java.util.Arrays;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 
-public class SignUpPanel
-        extends JPanel implements EditorComponent<Entry<String, String>> {
+
+public class SignUpPanel extends JPanel implements EditorComponent<Credentials> {
     
-    private Entry<String, String> initial;
+    private Credentials initial;
     
     
     
@@ -24,15 +22,17 @@ public class SignUpPanel
         this(LoginPanel.DEFAULT);
     }
     
-    public SignUpPanel(final Entry<String, String> value) {
+    public SignUpPanel(final Credentials value) {
         initial = LoginPanel.normalise(value);
         initComponents();
     }
     
     
-    public static Confirmed<Entry<String, String>> showCreateDialog(final Component parent) {
+    
+    public static Confirmed<Credentials> showCreateDialog(final Component parent) {
         return EditorDialog.showCreateDialog(parent, "Sign up", new SignUpPanel());
     }
+    
     
     
     @Override
@@ -52,27 +52,29 @@ public class SignUpPanel
     
     @Override
     public boolean isDirty() {
-        return !Objects.equals(initial.getKey(), tfUsername.getText())
-            || !Objects.equals(initial.getValue(), new String(pfPassword.getPassword()))
-            || !Objects.equals(initial.getValue(), new String(pfRepeat.getPassword()));
+        try {
+            return !get().equals(initial);
+        } catch(final InvalidInputException ex) {
+            return true;
+        }
     }
     
     @Override
-    public Entry<String, String> get() throws InvalidInputException {
-        final String password = new String(pfPassword.getPassword());
-        final String repeated = new String(pfRepeat.getPassword());
-        if(!Objects.equals(password, repeated)) {
+    public Credentials get() throws InvalidInputException {
+        final char[] password = pfPassword.getPassword();
+        final char[] repeated = pfRepeat.getPassword();
+        if(!Arrays.equals(password, repeated)) {
             throw new InvalidInputException("Repeated password doesn't match", pfRepeat, null);
         }
-        return new SimpleImmutableEntry<>(tfUsername.getText(), password);
+        return new Credentials(tfUsername.getText(), password);
     }
     
     @Override
-    public void set(final Entry<String, String> value) {
+    public void set(final Credentials value) {
         initial = LoginPanel.normalise(value);
-        tfUsername.setText(initial.getKey());
-        pfPassword.setText(initial.getValue());
-        pfRepeat.setText(initial.getValue());
+        tfUsername.setText(initial.getUsername());
+        pfPassword.setText(initial.getPassword());
+        pfRepeat.setText(initial.getPassword());
     }
     
     
@@ -85,9 +87,9 @@ public class SignUpPanel
         lUsername = new javax.swing.JLabel();
         lPassword = new javax.swing.JLabel();
         lRepeat = new javax.swing.JLabel();
-        tfUsername = new JTextField(initial.getKey());
-        pfPassword = new JPasswordField(initial.getValue());
-        pfRepeat = new JPasswordField(initial.getValue());
+        tfUsername = new JTextField(initial.getUsername());
+        pfPassword = new JPasswordField(initial.getPassword());
+        pfRepeat = new JPasswordField(initial.getPassword());
 
         setLayout(new java.awt.GridBagLayout());
 

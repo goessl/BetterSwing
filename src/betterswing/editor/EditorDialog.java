@@ -79,10 +79,10 @@ public class EditorDialog<T> extends JDialog {
         try {
             value = new Confirmed<>(component.get());
             dispose();
-        } catch(final InvalidInputException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(),
+        } catch(final InvalidInputException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
                     "Invalid input", JOptionPane.ERROR_MESSAGE);
-            e.getComponent().requestFocusInWindow();
+            ex.getComponent().requestFocusInWindow();
         }
     }
     
@@ -119,13 +119,29 @@ public class EditorDialog<T> extends JDialog {
     
     
     public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
-            showCreateDialog(final Component parent, final P component) {
+            showCreateDialog(
+                final Component parent, final P component) {
         return showCreateDialog(parent, "Create", component);
     }
     
     public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
             showCreateDialog(
-                final Component parent, final String title, final P component) {
+                final Component parent, final String title,
+                final P component) {
+        return show(parent, title, component, true);
+    }
+    
+    public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
+            showCreateDialog(
+                final Component parent, final P component, final T value) {
+        return showCreateDialog(parent, "Create", component, value);
+    }
+    
+    public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
+            showCreateDialog(
+                final Component parent, final String title,
+                final P component, final T value) {
+        component.set(value);
         return show(parent, title, component, true);
     }
     
@@ -143,6 +159,20 @@ public class EditorDialog<T> extends JDialog {
         return show(parent, title, component, true);
     }
     
+    public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
+            showEditDialog(
+                final Component parent, final P component, final T value) {
+        return showEditDialog(parent, "Edit", component, value);
+    }
+    
+    public static <T, P extends JComponent & EditorComponent<T>> Confirmed<T>
+            showEditDialog(
+                final Component parent, final String title,
+                final P component, final T value) {
+        component.set(value);
+        return show(parent, title, component, true);
+    }
+    
     
     public static <T, P extends JComponent & EditorComponent<T>> void
             showViewDialog(
@@ -154,6 +184,20 @@ public class EditorDialog<T> extends JDialog {
             showViewDialog(
                 final Component parent, final String title,
                 final P component) {
+        show(parent, title, component, false);
+    }
+    
+    public static <T, P extends JComponent & EditorComponent<T>> void
+            showViewDialog(
+                final Component parent, final P component, final T value) {
+        showViewDialog(parent, "View", component, value);
+    }
+    
+    public static <T, P extends JComponent & EditorComponent<T>> void
+            showViewDialog(
+                final Component parent, final String title,
+                final P component, final T value) {
+        component.set(value);
         show(parent, title, component, false);
     }
 }

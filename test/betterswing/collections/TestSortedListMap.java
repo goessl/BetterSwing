@@ -11,21 +11,21 @@ import javax.swing.event.ListSelectionEvent;
 
 
 public class TestSortedListMap extends JFrame {
-
+    
     private final SortedListMap<String, String> persons = new SortedListMap<>(initialPersons());
-
-
-
+    
+    
+    
     public TestSortedListMap() {
         initComponents();
-
+        
         lPersons.getSelectionModel().addListSelectionListener((final ListSelectionEvent evt) -> {
             final boolean enabled = lPersons.getSelectedIndices().length > 0;
             btEdit.setEnabled(enabled);
             btRemove.setEnabled(enabled);
         });
     }
-
+    
     //unordered on purpose, the map sorts by name
     private static Map<String, String> initialPersons() {
         final Map<String, String> persons = new HashMap<>();
@@ -36,9 +36,9 @@ public class TestSortedListMap extends JFrame {
         persons.put("Manfred", "Innsbruck");
         return persons;
     }
-
-
-
+    
+    
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -98,9 +98,9 @@ public class TestSortedListMap extends JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-
-
+    
+    
+    
     private void onAdd(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_onAdd
         final String person = JOptionPane.showInputDialog(this, "Person:", "Add", JOptionPane.QUESTION_MESSAGE);
         if(person == null) {
@@ -112,7 +112,7 @@ public class TestSortedListMap extends JFrame {
             persons.put(person, city);
         }
     }//GEN-LAST:event_onAdd
-
+    
     private void onEdit(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_onEdit
         for(final Entry<String, String> entry : lPersons.getSelectedValuesList()) {
             final String city = (String)JOptionPane.showInputDialog(this, entry.getKey() + "'s city:", "Edit", JOptionPane.QUESTION_MESSAGE, null, null, entry.getValue());
@@ -121,15 +121,15 @@ public class TestSortedListMap extends JFrame {
             }
         }
     }//GEN-LAST:event_onEdit
-
+    
     private void onRemove(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_onRemove
         for(final Entry<String, String> entry : lPersons.getSelectedValuesList()) {
             persons.remove(entry.getKey());
         }
     }//GEN-LAST:event_onRemove
-
-
-
+    
+    
+    
     public static void main(final String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -147,10 +147,10 @@ public class TestSortedListMap extends JFrame {
             java.util.logging.Logger.getLogger(TestSortedListMap.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-
+        
         java.awt.EventQueue.invokeLater(() -> new TestSortedListMap().setVisible(true));
     }
-
+    
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btAdd;
     private javax.swing.JButton btEdit;

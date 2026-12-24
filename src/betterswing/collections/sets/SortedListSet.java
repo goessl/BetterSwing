@@ -1,21 +1,17 @@
 package betterswing.collections.sets;
 
-import betterswing.collections.lists.ArrayListModel;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
-import javax.swing.ListModel;
-import javax.swing.event.ListDataListener;
+import java.util.TreeSet;
 
 
 
-public class SortedListSet<E> implements Set<E>, ListModel<E> {
-
-    private final ArrayListModel<E> list = new ArrayListModel<>();
+public class SortedListSet<E> extends ListSet<E> {
+    
     private final Comparator<? super E> comparator;
     
     
@@ -32,26 +28,33 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
         this(c, null);
     }
     
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public SortedListSet(final Collection<? extends E> c, final Comparator<? super E> comparator) throws NullPointerException {
         this.comparator = comparator!=null ? comparator : (Comparator)Comparator.naturalOrder();
-        addAll(Objects.requireNonNull(c));
+        
+        final Set<E> sorted = new TreeSet<>(this.comparator);
+        sorted.addAll(Objects.requireNonNull(c));
+        list.addAll(sorted);
     }
     
     
     
-    //List<E> enabling only removal
-    public E getAt(final int index) throws IndexOutOfBoundsException {
-        return list.get(index);
-    }
-    
-    public E removeAt(final int index) throws IndexOutOfBoundsException {
-        return list.remove(index);
-    }
-    
+    //List<E> enabling only retrieval & removal
+    //like Collections.binarySearch: index if found, else -(insertion point)-1
+    @SuppressWarnings("unchecked")
     public int search(final Object o) throws ClassCastException {
         return Collections.binarySearch(list, (E)o, comparator);
     }
     
+    private E getAtOrNull(final int index) {
+        try {
+            return list.get(index);
+        } catch(final IndexOutOfBoundsException ex) {
+            return null;
+        }
+    }
+    
+    @Override
     public int indexOf(final Object o) {
         try {
             return Math.max(search(o), -1);
@@ -64,23 +67,12 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
     
     //Set<E>
     @Override
-    public int size() {
-        return list.size();
-    }
-    
-    @Override
-    public boolean isEmpty() {
-        return list.isEmpty();
-    }
-    
-    @Override
     public boolean contains(final Object o) {
-        return search(o) >= 0;
+        return indexOf(o) >= 0;
     }
     
     @Override
     public boolean containsAll(final Collection<?> c) {
-        //return c.stream().allMatch(this::contains);
         for(final Object e : c) {
             if(!contains(e)) {
                 return false;
@@ -95,14 +87,15 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
         final int index = search(e);
         if(index >= 0) {
             return false;
+        } else {
+            if(list.isEmpty()) {
+                //binarySearch compares nothing on an empty list,
+                //check type and null like TreeMap.put does
+                comparator.compare(e, e);
+            }
+            list.add(-index-1, e);
+            return true;
         }
-        if(list.isEmpty()) {
-            //binarySearch compares nothing on an empty list,
-            //check type and null like TreeMap.put does
-            comparator.compare(e, e);
-        }
-        list.add(-index-1, e);
-        return true;
     }
     
     @Override
@@ -117,7 +110,7 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
     
     @Override
     public boolean remove(final Object o) {
-        final int index = search(o);
+        final int index = indexOf(o);
         if(index >= 0) {
             list.remove(index);
             return true;
@@ -127,69 +120,13 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
     }
     
     @Override
-    public void clear() {
-        list.clear();
-    }
-    
-    @Override
     public boolean removeAll(final Collection<?> c) {
-        return list.removeAll(c);
-    }
-    
-    @Override
-    public boolean retainAll(final Collection<?> c) {
-        return list.retainAll(c);
-    }
-    
-    
-    @Override
-    public Iterator<E> iterator() {
-        return list.iterator();
-    }
-    
-    @Override
-    public Object[] toArray() {
-        return list.toArray();
-    }
-    
-    @Override
-    public <T> T[] toArray(final T[] a) {
-        return list.toArray(a);
-    }
-    
-    
-    @Override
-    public boolean equals(final Object obj) {
-        if(obj == this) {
-            return true;
+        boolean r = false;
+        //copy, c may be this set itself
+        for(final Object e : c.toArray()) {
+            r |= remove(e);
         }
-        if(!(obj instanceof Set)) {
-            return false;
-        }
-        
-        final Set<?> s = (Set<?>)obj;
-        if(s.size() != size()) {
-            return false;
-        }
-        try {
-            return containsAll(s);
-        } catch(final ClassCastException | NullPointerException ex) {
-            return false;
-        }
-    }
-    
-    @Override
-    public int hashCode() { //same as HashSet<E>.hashCode
-        int h = 0;
-        for(final E e : list) {
-            h += Objects.hashCode(e);
-        }
-        return h;
-    }
-    
-    @Override
-    public String toString() {
-        return list.toString();
+        return r;
     }
     
     
@@ -220,38 +157,22 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
     //NavigableSet<E>
     public E lower(final E e) {
         final int index = search(e);
-        try {
-            return list.get(index>=0 ? index-1 : -index-2);
-        } catch(final IndexOutOfBoundsException  ex) {
-            return null;
-        }
+        return getAtOrNull(index>=0 ? index-1 : -index-2);
     }
     
     public E floor(final E e) {
         final int index = search(e);
-        try {
-            return list.get(index>=0 ? index : -index-2);
-        } catch(final IndexOutOfBoundsException  ex) {
-            return null;
-        }
+        return getAtOrNull(index>=0 ? index : -index-2);
     }
     
     public E ceiling(final E e) {
         final int index = search(e);
-        try {
-            return list.get(index>=0 ? index : -index-1);
-        } catch(final IndexOutOfBoundsException  ex) {
-            return null;
-        }
+        return getAtOrNull(index>=0 ? index : -index-1);
     }
     
     public E higher(final E e) {
         final int index = search(e);
-        try {
-            return list.get(index>=0 ? index+1 : -index-1);
-        } catch(final IndexOutOfBoundsException  ex) {
-            return null;
-        }
+        return getAtOrNull(index>=0 ? index+1 : -index-1);
     }
     
     public E pollFirst() {
@@ -260,28 +181,5 @@ public class SortedListSet<E> implements Set<E>, ListModel<E> {
     
     public E pollLast() {
         return !list.isEmpty() ? list.remove(list.size()-1) : null;
-    }
-    
-    
-    
-    //ListModel<E>
-    @Override
-    public int getSize() {
-        return list.getSize();
-    }
-    
-    @Override
-    public E getElementAt(final int index) throws IndexOutOfBoundsException {
-        return list.getElementAt(index);
-    }
-    
-    @Override
-    public void addListDataListener(final ListDataListener l) {
-        list.addListDataListener(l);
-    }
-    
-    @Override
-    public void removeListDataListener(final ListDataListener l) {
-        list.removeListDataListener(l);
     }
 }

@@ -1,10 +1,9 @@
 package betterswing.collections.sets;
 
 import betterswing.collections.lists.ArrayListModel;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 import javax.swing.ListModel;
@@ -13,8 +12,8 @@ import javax.swing.event.ListDataListener;
 
 
 public class ListSet<E> implements Set<E>, ListModel<E> {
-
-    private final ArrayListModel<E> list = new ArrayListModel<>();
+    
+    protected final ArrayListModel<E> list = new ArrayListModel<>();
     
     
     
@@ -22,18 +21,12 @@ public class ListSet<E> implements Set<E>, ListModel<E> {
     }
     
     public ListSet(final Collection<? extends E> c) {
-        final List<E> added = new ArrayList<>(c.size());
-        for(final E e : c) {
-            if(!added.contains(e)) {
-                added.add(e);
-            }
-        }
-        list.addAll(added);
+        list.addAll(new LinkedHashSet<>(c));
     }
     
     
     
-    //List<E> enabling only removal
+    //List<E> enabling only retrieval & removal
     public E getAt(final int index) throws IndexOutOfBoundsException {
         return list.get(index);
     }
@@ -81,9 +74,9 @@ public class ListSet<E> implements Set<E>, ListModel<E> {
     
     @Override
     public boolean addAll(final Collection<? extends E> c) {
-        final List<E> added = new ArrayList<>(c.size());
+        final Set<E> added = new LinkedHashSet<>(c.size());
         for(final E e : c) {
-            if(!list.contains(e) && !added.contains(e)) {
+            if(!list.contains(e)) {
                 added.add(e);
             }
         }

@@ -2,7 +2,9 @@ package betterswing.editor;
 
 public interface EditorComponent<T> {
     void setEditable(boolean editable);
-    boolean isDirty();
+    default boolean isDirty() {
+        return true;
+    }
     T get() throws InvalidInputException;
     void set(T value);
 }
